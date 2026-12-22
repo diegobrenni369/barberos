@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
+import { recordId } from "@/lib/record-id";
 
 const optionalText = z.string().trim().max(120).optional().or(z.literal(""));
 
@@ -76,10 +77,10 @@ export const customerSchema = z.object({
 });
 
 export const appointmentSchema = z.object({
-  id: z.string().cuid().optional().or(z.literal("")),
-  customerId: z.string().cuid("Selecciona un cliente"),
-  barberId: z.string().cuid("Selecciona un barbero"),
-  serviceId: z.string().cuid("Selecciona un servicio"),
+  id: recordId().optional().or(z.literal("")),
+  customerId: recordId("Selecciona un cliente"),
+  barberId: recordId("Selecciona un barbero"),
+  serviceId: recordId("Selecciona un servicio"),
   date: z.iso.date("Selecciona una fecha válida"),
   time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Selecciona una hora válida"),
   notes: z.string().trim().max(1000).optional().or(z.literal("")),
@@ -88,7 +89,7 @@ export const appointmentSchema = z.object({
 
 const clockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Ingresa una hora válida");
 export const weeklyAvailabilitySchema = z.object({
-  barberId: z.string().cuid("Barbero inválido"),
+  barberId: recordId("Barbero inválido"),
   schedule: z.array(z.object({
     dayOfWeek: z.enum(["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"]),
     enabled: z.boolean(),
@@ -112,7 +113,7 @@ export const businessHoursSchema = z.object({
 });
 
 const barberBlockBaseSchema = z.object({
-  barberId: z.string().cuid("Selecciona un barbero"),
+  barberId: recordId("Selecciona un barbero"),
   date: z.iso.date("Selecciona una fecha válida"),
   startTime: clockTime,
   endTime: clockTime,
@@ -123,5 +124,5 @@ const barberBlockBaseSchema = z.object({
 
 export const createBarberBlockSchema = barberBlockBaseSchema;
 export const updateBarberBlockSchema = barberBlockBaseSchema.extend({
-  id: z.string().cuid("Bloqueo inválido"),
+  id: recordId("Bloqueo inválido"),
 });

@@ -10,9 +10,11 @@ import { formatMoney, paymentMethods } from "@/lib/cash";
 import { MoreHorizontal } from "lucide-react";
 import { updateAppointment, restoreAppointment } from "@/app/actions/appointments";
 import { Button } from "@/components/ui/button";
+import { ContactActions } from "@/components/contact-actions";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import type { AppointmentData } from "./appointment-dialog";
 import { calendarDate } from "@/lib/agenda-navigation";
+import { displayPhone } from "@/lib/list-presentation";
 import { Separator } from "@/components/ui/separator";
 
 export function AppointmentQuickView({ appointment, barberName, onClose, onEdit }: { appointment: AppointmentData; barberName: string; onClose: () => void; onEdit: () => void }) {
@@ -43,6 +45,11 @@ export function AppointmentQuickView({ appointment, barberName, onClose, onEdit 
           <p className="break-words text-base font-semibold leading-snug">{appointment.customerName}</p>
           <p className="break-words text-muted-foreground">{appointment.serviceName}</p>
         </div>
+        {appointment.customerPhone && <div className="space-y-2 text-sm">
+          <p className="text-xs text-muted-foreground">Contacto</p>
+          <p className="break-words">{displayPhone(appointment.customerPhone)}</p>
+          <ContactActions phone={appointment.customerPhone} />
+        </div>}
         <Separator />
         <div className="space-y-1 text-sm">
           <p className="text-xs text-muted-foreground">Fecha y hora</p>
