@@ -6,10 +6,11 @@ import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { BarberAccessError, mobileAccessSchema, provisionBarberAccess } from "@/lib/barber-access";
+import { recordId } from "@/lib/record-id";
 
 export async function createBarberAccess(form: FormData) {
   const membership = await requireRole("OWNER");
-  const id = z.string().cuid().safeParse(form.get("barberId"));
+  const id = recordId("Barbero no válido.").safeParse(form.get("barberId"));
   const input = mobileAccessSchema.safeParse({ email: String(form.get("email") ?? "").trim(), password: form.get("password") });
   if (!id.success || !input.success) return { ok: false, message: input.success ? "Barbero no válido." : input.error.issues[0].message };
   try {
@@ -27,7 +28,7 @@ export async function createBarberAccess(form: FormData) {
 
 export async function assignBarberAccess(_previous: { message: string }, form: FormData) {
   const membership = await requireRole("OWNER");
-  const parsed = z.object({ barberId: z.string().cuid(), userId: z.union([z.string().cuid(), z.literal("none")]) }).safeParse(Object.fromEntries(form));
+  const parsed = z.object({ barberId: recordId(), userId: z.union([recordId(), z.literal("none")]) }).safeParse(Object.fromEntries(form));
   if (!parsed.success) return { ok: false, message: "Selecciona un usuario válido." };
   const { barberId, userId } = parsed.data;
   try {

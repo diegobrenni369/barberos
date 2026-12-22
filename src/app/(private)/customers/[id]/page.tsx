@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { updateCustomer } from "@/app/actions/customers";
+import { ContactActions } from "@/components/contact-actions";
 import { CustomerDialog } from "@/components/customers/customer-dialog";
 import { AppointmentStatusBadge, CustomerBooking } from "@/components/customers/profile-actions";
 import { StatusBadge } from "@/components/status-badge";
@@ -32,7 +33,7 @@ export default async function CustomerProfilePage({ params, searchParams }: { pa
   return <section className="space-y-6">
     <Button nativeButton={false} variant="ghost" size="sm" render={<Link href="/customers" />}><ArrowLeft />Volver a clientes</Button>
     <header className="flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0 space-y-2"><h1 className="break-words text-2xl font-semibold tracking-tight">{customer.name}</h1><StatusBadge active={customer.isActive} /><div className="break-words text-sm text-muted-foreground"><p>{customer.phone || "Sin teléfono"}</p><p>{customer.email || "Sin email"}</p></div><p className="text-xs text-muted-foreground">Cliente desde {date(customer.createdAt, { month: "long", year: "numeric" })}</p></div>
+      <div className="min-w-0 space-y-2"><h1 className="break-words text-2xl font-semibold tracking-tight">{customer.name}</h1><StatusBadge active={customer.isActive} /><div className="break-words text-sm text-muted-foreground"><p>{customer.phone || "Sin teléfono"}</p><p>{customer.email || "Sin email"}</p></div><ContactActions phone={customer.phone} /><p className="text-xs text-muted-foreground">Cliente desde {date(customer.createdAt, { month: "long", year: "numeric" })}</p></div>
       {membership.role === "OWNER" && <CustomerDialog customer={customer} action={updateCustomer} trigger="Editar cliente" />}
     </header>
     <Card size="sm"><CardContent><dl className="grid grid-cols-2 gap-5 lg:grid-cols-4">{[

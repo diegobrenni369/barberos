@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { serviceSchema } from "@/lib/validations";
 import { setServiceBarbers } from "@/lib/barber-service";
 import { z } from "zod";
+import { recordId } from "@/lib/record-id";
 
 function fail(message: string, path = "/services"): never { redirect(`${path}?error=${encodeURIComponent(message)}`); }
 
@@ -16,7 +17,7 @@ async function saveService(formData: FormData, editing: boolean) {
   const section = formData.get("section");
   const sectionEdit = editing && ["information", "professionals", "online"].includes(String(section));
   const serviceId = String(formData.get("id") ?? "");
-  const path = sectionEdit && z.string().cuid().safeParse(serviceId).success ? `/services/${serviceId}` : "/services";
+  const path = sectionEdit && recordId().safeParse(serviceId).success ? `/services/${serviceId}` : "/services";
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       await prisma.$transaction(async tx => {

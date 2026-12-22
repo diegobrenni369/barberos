@@ -46,6 +46,7 @@ export type AppointmentData = {
   status: string;
   notes: string;
   customerName: string;
+  customerPhone: string | null;
   serviceName: string;
   endTime: string;
   price: string;

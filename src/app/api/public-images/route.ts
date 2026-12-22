@@ -6,9 +6,10 @@ import { z } from "zod";
 import { getCurrentMembership } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { MAX_PUBLIC_IMAGE_BYTES, PUBLIC_IMAGE_TYPES } from "@/lib/public-branding";
+import { recordId } from "@/lib/record-id";
 
 export const runtime = "nodejs";
-const input = z.object({ target: z.enum(["logo", "cover", "barber", "service"]), id: z.string().cuid().optional() }).strict();
+const input = z.object({ target: z.enum(["logo", "cover", "barber", "service"]), id: recordId().optional() }).strict();
 const fail = (error: string, status: number) => Response.json({ error }, { status });
 
 async function cleanupImage(url: string) {

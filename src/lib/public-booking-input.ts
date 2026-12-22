@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { recordId } from "@/lib/record-id";
 
 // Independent from visual TimeGrid density: can evolve separately in 6B.
 export const PUBLIC_SLOT_MINUTES = 30;
@@ -11,8 +12,8 @@ export function normalizeBookingPhone(value: string) {
 }
 export const publicSlotInput = z.object({
   slug: publicSlug,
-  serviceId: z.string().cuid(),
-  barberId: z.string().cuid().nullable(), // null means search strategy, never a stored barber ID.
+  serviceId: recordId(),
+  barberId: recordId().nullable(), // null means search strategy, never a stored barber ID.
   date: z.iso.date(),
 }).strict();
 export const publicBookingInput = publicSlotInput.extend({

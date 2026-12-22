@@ -6,7 +6,7 @@ import { dayOfWeekForDate } from '../../src/lib/barber-availability';
 async function prepareBooking(page: Page, t: Tenant, name = 'Visitante E2E') {
   await page.goto(`/book/${t.shop.slug}`);
   await page.getByRole('button', { name: /Corte E2E/ }).click();
-  await page.getByRole('button', { name: t.barber.name, exact: true }).click();
+  await page.getByRole('button', { name: new RegExp(t.barber.name) }).click();
   const target = new Date(`${t.tomorrow}T12:00:00`);
   const day = page.locator(`button[data-day="${target.toLocaleDateString('es')}"]`);
   if (!await day.count()) await page.getByRole('button', { name: /mes siguiente|next month/i }).click();
@@ -32,11 +32,13 @@ test('booking completo y concurrencia del mismo slot', async ({ page, tenant, br
   await prepareBooking(page, tenant); await prepareBooking(second, tenant, 'Otro visitante');
   await Promise.all([page.getByRole('button', { name: 'Confirmar reserva', exact: true }).click(), second.getByRole('button', { name: 'Confirmar reserva', exact: true }).click()]);
   await expect.poll(() => db.appointment.count({ where: { barbershopId: tenant.shop.id } })).toBe(1);
-  await expect.poll(async () => (await page.getByText('Tu reserva está confirmada').count()) + (await second.getByText('Tu reserva está confirmada').count())).toBe(1);
-  const loser = await page.getByText('Tu reserva está confirmada').count() ? second : page;
+  await expect.poll(async () => (await page.getByText('Tu reserva está agendada').count()) + (await second.getByText('Tu reserva está agendada').count())).toBe(1);
+  const loser = await page.getByText('Tu reserva está agendada').count() ? second : page;
   await expect(loser.getByRole('alert')).toContainText(/reservado|horario/);
   const a = await db.appointment.findFirstOrThrow({ where: { barbershopId: tenant.shop.id } });
-  expect(a.source).toBe('ONLINE'); expect(a.status).toBe('CONFIRMED');
+  expect(a.source).toBe('ONLINE');
+  expect(a.status).toBe('SCHEDULED');
+  expect(a.customerConfirmedAt).toBeNull();
   await login(page, tenant); await page.goto(`/agenda?date=${tenant.tomorrow}`); await expect(page.getByRole('button', { name: /Visitante|Otro visitante/i }).first()).toBeVisible();
   await context.close();
 });

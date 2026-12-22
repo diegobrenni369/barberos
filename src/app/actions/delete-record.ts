@@ -5,8 +5,9 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { recordId } from "@/lib/record-id";
 
-const inputSchema = z.object({ kind: z.enum(["customer", "barber", "service"]), id: z.string().cuid() }).strict();
+const inputSchema = z.object({ kind: z.enum(["customer", "barber", "service"]), id: recordId() }).strict();
 
 export async function deleteRecord(input: unknown): Promise<{ ok: boolean; error?: string }> {
   const membership = await requireRole(MembershipRole.OWNER);
